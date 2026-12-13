@@ -362,7 +362,7 @@ const Display = (props) => {
 
 					// Try to fetch event details to construct proper URL using apiFetch
 					const event = await apiFetch({
-						path: `qb/v1/events/${eventId}`,
+						path: `qb/v1/events/${encodeURIComponent(eventId)}`,
 					});
 
 					if (event && event.calendar && event.slug) {

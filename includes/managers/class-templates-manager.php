@@ -57,16 +57,16 @@ final class Templates_Manager {
 		if ( ! $template instanceof Form_Template ) {
 			// phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Exception message, not direct output.
 			throw new Exception(
-				sprintf( '%s object is not instance of %s', get_class( $template ), Form_Template::class ),
-				self::NOT_ADDON_INSTANCE
+				esc_html( sprintf( '%s object is not instance of %s', get_class( $template ), Form_Template::class ) ),
+				(int) self::NOT_ADDON_INSTANCE
 			);
 		}
 		// empty slug.
 		if ( empty( $template->name ) ) {
 			// phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Exception message, not direct output.
 			throw new Exception(
-				sprintf( '%s template slug is empty', get_class( $template ) ),
-				self::EMPTY_SLUG
+				esc_html( sprintf( '%s template slug is empty', get_class( $template ) ) ),
+				(int) self::EMPTY_SLUG
 			);
 		}
 	
@@ -75,8 +75,8 @@ final class Templates_Manager {
 		if ( isset( $this->registered[ $template->name ] ) ) {
 			// phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Exception message, not direct output.
 			throw new Exception(
-				sprintf( '%s template slug is already used for %s', $template->name, get_class( $this->registered[ $template->name ] ) ),
-				self::ALREADY_USED_SLUG
+				esc_html( sprintf( '%s template slug is already used for %s', $template->name, get_class( $this->registered[ $template->name ] ) ) ),
+				(int) self::ALREADY_USED_SLUG
 			);
 		}
 

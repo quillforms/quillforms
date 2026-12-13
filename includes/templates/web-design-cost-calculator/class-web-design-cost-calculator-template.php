@@ -2,6 +2,8 @@
 
 namespace QuillForms;
 
+defined( 'ABSPATH' ) || exit;
+
 use QuillForms\Abstracts\Form_Template;
 use QuillForms\Managers\Templates_Manager;
 

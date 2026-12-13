@@ -39,7 +39,7 @@ const ShareFormModal: React.FC< Props > = ( { formId, closeModal } ) => {
 	// Invalidate resolution for entity record on unmount
 	useEffect( () => {
 		apiFetch( {
-			path: addQueryArgs( `/wp/v2/quill_forms/${ formId }`, {
+			path: addQueryArgs( `/wp/v2/quill_forms/${encodeURIComponent(formId)}`, {
 				_fields: [ 'link' ],
 			} ),
 		} ).then( ( res ) => {

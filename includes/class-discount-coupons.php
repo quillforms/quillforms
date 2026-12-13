@@ -130,7 +130,7 @@ class Discount_Coupons {
 	 */
 	public function delete_coupon() {
 		$this->ajax_init_form_submission();
-		$coupon_code = sanitize_text_field( $_POST['coupon'] ?? '' );
+		$coupon_code = isset( $_POST['coupon'] ) ? sanitize_text_field( wp_unslash( $_POST['coupon'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Public payment endpoint; authorized by the submission's secret hashed id.
 
 		if ( ! $coupon_code ) {
 			wp_send_json_error( esc_html__( 'Coupon not found', 'quillforms' ) );
@@ -163,7 +163,7 @@ class Discount_Coupons {
 	public function apply_discount() {
 		$this->ajax_init_form_submission();
 
-		$coupon_code   = sanitize_text_field( $_POST['coupon'] );
+		$coupon_code   = isset( $_POST['coupon'] ) ? sanitize_text_field( wp_unslash( $_POST['coupon'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Public payment endpoint; authorized by the submission's secret hashed id.
 		$this->coupons = $this->form_data['payments']['coupons'];
 
 		// Check coupon valid.
@@ -323,8 +323,10 @@ class Discount_Coupons {
 	 * @return void
 	 */
 	private function ajax_init_form_submission() {
-		$submission_id = sanitize_text_field( $_POST['submissionId'] );
-		$hashed_id     = sanitize_text_field( $_POST['hashedId'] );
+		// phpcs:disable WordPress.Security.NonceVerification.Missing -- Public payment endpoint; authorized by the submission's secret hashed id below.
+		$submission_id = isset( $_POST['submissionId'] ) ? absint( $_POST['submissionId'] ) : 0;
+		$hashed_id     = isset( $_POST['hashedId'] ) ? sanitize_text_field( wp_unslash( $_POST['hashedId'] ) ) : '';
+		// phpcs:enable WordPress.Security.NonceVerification.Missing
 
 		$this->form_submission = Form_Submission::instance();
 		$restore               = $this->form_submission->restore_pending_submission( $submission_id );
@@ -335,7 +337,7 @@ class Discount_Coupons {
 		}
 
 		$entry_hashed_id = $this->form_submission->entry->get_meta_value( 'hashed_id' );
-		if ( $entry_hashed_id !== $hashed_id ) {
+		if ( '' === $hashed_id || ! is_string( $entry_hashed_id ) || ! hash_equals( $entry_hashed_id, $hashed_id ) ) {
 			wp_send_json_error( esc_html__( 'Invalid submission', 'quillforms' ) );
 			exit;
 		}

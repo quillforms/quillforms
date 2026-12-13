@@ -159,7 +159,7 @@ const PaymentsPage = ({ params }) => {
 		// save
 		apiFetch({
 			path:
-				`/wp/v2/quill_forms/${formId}` +
+				`/wp/v2/quill_forms/${encodeURIComponent(formId)}` +
 				`?context=edit&_timestamp=${Date.now()}`,
 			method: 'POST',
 			data: {

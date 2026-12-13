@@ -42,7 +42,7 @@ const Settings: React.FC< Props > = ( { provider, setup, main } ) => {
 				// load app if has setup.
 				if ( setup ) {
 					const res = ( await apiFetch( {
-						path: `/qf/v1/addons/${ provider.slug }/settings/`,
+						path: `/qf/v1/addons/${encodeURIComponent(provider.slug)}/settings/`,
 						method: 'GET',
 					} ) ) as { app: App };
 					if ( res.app && ! Array.isArray( res.app ) ) {
@@ -52,7 +52,7 @@ const Settings: React.FC< Props > = ( { provider, setup, main } ) => {
 
 				// load accounts.
 				const res = ( await apiFetch( {
-					path: `/qf/v1/addons/${ provider.slug }/accounts/`,
+					path: `/qf/v1/addons/${encodeURIComponent(provider.slug)}/accounts/`,
 					method: 'GET',
 				} ) ) as Accounts;
 				if ( ! Array.isArray( res ) ) {

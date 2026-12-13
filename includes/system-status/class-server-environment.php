@@ -73,17 +73,17 @@ class Server_Environment {
 					array(
 						'label'     => esc_html__( 'Software', 'quillforms' ),
 						'label_raw' => 'Software',
-						'value'     => esc_html( $_SERVER['SERVER_SOFTWARE'] ?? '' ),
+						'value'     => esc_html( isset( $_SERVER['SERVER_SOFTWARE'] ) ? sanitize_text_field( wp_unslash( $_SERVER['SERVER_SOFTWARE'] ) ) : '' ),
 					),
 					array(
 						'label'     => esc_html__( 'Port', 'quillforms' ),
 						'label_raw' => 'Port',
-						'value'     => esc_html( $_SERVER['SERVER_PORT'] ?? '' ),
+						'value'     => esc_html( isset( $_SERVER['SERVER_PORT'] ) ? sanitize_text_field( wp_unslash( $_SERVER['SERVER_PORT'] ) ) : '' ),
 					),
 					array(
 						'label'     => esc_html__( 'Document Root', 'quillforms' ),
 						'label_raw' => 'Document Root',
-						'value'     => esc_html( $_SERVER['DOCUMENT_ROOT'] ?? '' ),
+						'value'     => esc_html( isset( $_SERVER['DOCUMENT_ROOT'] ) ? sanitize_text_field( wp_unslash( $_SERVER['DOCUMENT_ROOT'] ) ) : '' ),
 					),
 				),
 			),

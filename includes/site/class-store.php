@@ -356,7 +356,7 @@ class Store {
 		$this->check_authorization();
 
 		// posted addon slug.
-		$addon_slug = trim( $_POST['addon'] ?? '' );
+		$addon_slug = isset( $_POST['addon'] ) ? sanitize_key( wp_unslash( $_POST['addon'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Verified in check_authorization().
 		if ( empty( $addon_slug ) ) {
 			wp_send_json_error( esc_html__( 'Addon slug is required', 'quillforms' ), 400 );
 			exit;
@@ -388,7 +388,7 @@ class Store {
 		$this->check_authorization();
 
 		// posted addon slug.
-		$addon_slug = trim( $_POST['addon'] ?? '' );
+		$addon_slug = isset( $_POST['addon'] ) ? sanitize_key( wp_unslash( $_POST['addon'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Verified in check_authorization().
 		if ( empty( $addon_slug ) ) {
 			wp_send_json_error( esc_html__( 'Addon slug is required', 'quillforms' ), 400 );
 			exit;
@@ -398,13 +398,14 @@ class Store {
 			array(
 				'action' => 'quillforms_addon_ensure_activation',
 				'addon'  => $addon_slug,
+				'_nonce' => wp_create_nonce( 'quillforms_site_store' ),
 			),
 			admin_url( 'admin-ajax.php' )
 		);
 
 		$result = $this->activate( $addon_slug, $redirect_url );
 		if ( $result['success'] ) {
-			wp_redirect( add_query_arg( array( 'success' => true ), $redirect_url ) );
+			wp_safe_redirect( add_query_arg( array( 'success' => true ), $redirect_url ) );
 		} else {
 			wp_send_json_error( $result['message'] ?? esc_html__( 'Cannot activate the addon plugin, please check the log for details', 'quillforms' ), 500 );
 		}
@@ -420,13 +421,22 @@ class Store {
 	 * @return void
 	 */
 	public function ajax_ensure_activation() {
+		$this->check_authorization();
 		$this->define_addons();
-		if ( empty( $_GET['success'] ) ) {
+		// phpcs:disable WordPress.Security.NonceVerification.Recommended -- Verified in check_authorization().
+		$addon_slug = isset( $_GET['addon'] ) ? sanitize_key( wp_unslash( $_GET['addon'] ) ) : '';
+		$success    = ! empty( $_GET['success'] );
+		// phpcs:enable WordPress.Security.NonceVerification.Recommended
+		if ( ! isset( $this->addons[ $addon_slug ] ) ) {
+			wp_send_json_error( esc_html__( 'Addon slug is required', 'quillforms' ), 400 );
+			exit;
+		}
+		if ( ! $success ) {
 			wp_send_json_error( esc_html__( 'Fatal error occurred on activating the addon plugin', 'quillforms' ), 500 );
 			exit;
 		}
 
-		$plugin_file = $this->addons[ $_GET['addon'] ]['plugin_file'];
+		$plugin_file = $this->addons[ $addon_slug ]['plugin_file'];
 		if ( is_plugin_active( $plugin_file ) ) {
 			wp_send_json_success( esc_html__( 'Addon plugin activated successfully', 'quillforms' ), 200 );
 		} else {

@@ -58,7 +58,7 @@ const Main: React.FC<Props> = ({ main, close }) => {
 		// submit.
 		setIsSubmitting(true);
 		apiFetch({
-			path: `/qf/v1/forms/${formId}/addons/${provider.slug}`,
+			path: `/qf/v1/forms/${encodeURIComponent(formId)}/addons/${encodeURIComponent(provider.slug)}`,
 			method: 'POST',
 			data: { connections },
 		})

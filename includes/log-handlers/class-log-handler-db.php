@@ -129,7 +129,7 @@ class Log_Handler_DB extends Log_Handler {
 					$levels
 				)
 			);
-			$where  = 'WHERE level IN (' . implode( ',', $levels ) . ')';
+			$where  = 'WHERE level IN (' . implode( ',', array_map( 'intval', $levels ) ) . ')';
 		}
 
 		$results = $wpdb->get_results(
@@ -205,7 +205,7 @@ class Log_Handler_DB extends Log_Handler {
 					$levels
 				)
 			);
-			$where  = 'WHERE level IN (' . implode( ',', $levels ) . ')';
+			$where  = 'WHERE level IN (' . implode( ',', array_map( 'intval', $levels ) ) . ')';
 		}
 
 		return (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->prefix}quillforms_log $where" ); // phpcs:ignore

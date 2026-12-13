@@ -72,7 +72,7 @@ export const EntriesList = ({
 	const filterEntriesByDate = () => {
 		setEntries(undefined);
 		apiFetch({
-			path: addQueryArgs(`/qf/v1/forms/${formId}/entries`, {
+			path: addQueryArgs(`/qf/v1/forms/${encodeURIComponent(formId)}/entries`, {
 				page,
 				per_page: perPage,
 				to: to,
@@ -106,7 +106,7 @@ export const EntriesList = ({
 				return entries;
 			});
 			apiFetch({
-				path: `/qf/v1/forms/${formId}/entries/${entryId}`,
+				path: `/qf/v1/forms/${encodeURIComponent(formId)}/entries/${encodeURIComponent(entryId)}`,
 				method: 'POST',
 				data: {
 					is_read: 1,
@@ -156,7 +156,7 @@ export const EntriesList = ({
 		setIsDeleting(true);
 		let ids = selectedEntries.join(',');
 		apiFetch({
-			path: `/qf/v1/forms/${formId}/entries?ids=${ids}`,
+			path: `/qf/v1/forms/${encodeURIComponent(formId)}/entries?ids=${ids}`,
 			method: 'DELETE',
 		})
 			.then(() => {

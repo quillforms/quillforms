@@ -31,6 +31,22 @@ import classnames from 'classnames';
  * Internal dependencies
  */
 import { Controller } from './controller';
+
+/**
+ * Route params that must be a positive integer (form ids, entry ids).
+ *
+ * The admin app routes on the "path" query value of the page URL, so route
+ * params are attacker-controlled: a crafted link can put "?" or "&" in an id
+ * and smuggle query arguments into apiFetch requests made with the user's
+ * REST nonce. Only plain numeric ids are accepted.
+ */
+const NUMERIC_ROUTE_PARAMS = ['id', 'entryId', 'formId'];
+
+export const hasValidRouteParams = (params = {}) =>
+	NUMERIC_ROUTE_PARAMS.every(
+		(key) =>
+			params[key] === undefined || /^[1-9]\d*$/.test(String(params[key]))
+	);
 import Sidebar from '../components/sidebar';
 import Header from '../components/header';
 
@@ -53,8 +69,12 @@ export const Layout = (props) => {
 	const { invalidateResolutionForStore } = useDispatch('core/data');
 	const { removeNotice } = useDispatch('core/notices');
 
+	const formId = /^[1-9]\d*$/.test(String(params.id ?? ''))
+		? params.id
+		: null;
+
 	const [isLoading, setIsLoading] = useState(
-		props.page.requiresInitialPayload && params.id
+		props.page.requiresInitialPayload && !!formId
 	);
 
 	const invalidateResolutionConnectedStores = () => {
@@ -70,9 +90,9 @@ export const Layout = (props) => {
 	};
 
 	useEffect(() => {
-		if (props.page.requiresInitialPayload && params.id) {
+		if (props.page.requiresInitialPayload && formId) {
 			apiFetch({
-				path: `/wp/v2/quill_forms/${params.id}`,
+				path: `/wp/v2/quill_forms/${encodeURIComponent(formId)}`,
 				method: 'GET',
 			}).then((res) => {
 				setTimeout(() => {
@@ -145,9 +165,21 @@ const _PageLayout = () => {
 								key={page.path}
 								path={page.path}
 								exact={page.exact}
-								render={(props) => (
-									<Layout page={page} pageKey={key} {...props} />
-								)}
+								render={(props) => {
+									// Never render a page with a crafted route param.
+									if (!hasValidRouteParams(props.match?.params)) {
+										const notFound = getAdminPages().not_found;
+										return (
+											<Layout
+												{...props}
+												match={{ ...props.match, params: {} }}
+												page={notFound}
+												pageKey="not_found"
+											/>
+										);
+									}
+									return <Layout page={page} pageKey={key} {...props} />;
+								}}
 							/>
 						);
 					})}

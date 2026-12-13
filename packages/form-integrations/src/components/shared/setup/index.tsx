@@ -37,7 +37,7 @@ const Setup: React.FC<Props> = ({
 
 	const submit = () => {
 		apiFetch({
-			path: `/qf/v1/addons/${provider.slug}/settings`,
+			path: `/qf/v1/addons/${encodeURIComponent(provider.slug)}/settings`,
 			method: 'POST',
 			data: {
 				app: inputs,

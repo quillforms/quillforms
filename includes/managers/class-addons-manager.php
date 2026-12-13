@@ -72,24 +72,24 @@ final class Addons_Manager {
 		if ( ! $addon instanceof Addon ) {
 			// phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Exception message, not direct output.
 			throw new Exception(
-				sprintf( '%s object is not instance of %s', get_class( $addon ), Addon::class ),
-				self::NOT_ADDON_INSTANCE
+				esc_html( sprintf( '%s object is not instance of %s', get_class( $addon ), Addon::class ) ),
+				(int) self::NOT_ADDON_INSTANCE
 			);
 		}
 		// empty slug.
 		if ( empty( $addon->slug ) ) {
 			// phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Exception message, not direct output.
 			throw new Exception(
-				sprintf( '%s addon slug is empty', get_class( $addon ) ),
-				self::EMPTY_SLUG
+				esc_html( sprintf( '%s addon slug is empty', get_class( $addon ) ) ),
+				(int) self::EMPTY_SLUG
 			);
 		}
 		// disallowed slug characters.
 		if ( ! preg_match( '/^[a-z0-9_-]+$/', $addon->slug ) ) {
 			// phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Exception message, not direct output.
 			throw new Exception(
-				sprintf( '%s addon slug has illegal characters (only a-z0-9 is allowed)', get_class( $addon ) ),
-				self::DISALLOWED_SLUG_CHARACTERS
+				esc_html( sprintf( '%s addon slug has illegal characters (only a-z0-9 is allowed)', get_class( $addon ) ) ),
+				(int) self::DISALLOWED_SLUG_CHARACTERS
 			);
 		}
 		$store_addon = Store::instance()->get_addon( $addon->slug );
@@ -107,16 +107,16 @@ final class Addons_Manager {
 		if ( isset( $this->registered[ $addon->slug ] ) ) {
 			// phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Exception message, not direct output.
 			throw new Exception(
-				sprintf( '%s addon slug is already used for %s', $addon->slug, get_class( $this->registered[ $addon->slug ] ) ),
-				self::ALREADY_USED_SLUG
+				esc_html( sprintf( '%s addon slug is already used for %s', $addon->slug, get_class( $this->registered[ $addon->slug ] ) ) ),
+				(int) self::ALREADY_USED_SLUG
 			);
 		}
 		// incompatible version.
 		if ( $store_addon && ( $store_addon['min_version'] ?? null ) && version_compare( $store_addon['version'], $store_addon['min_version'], '<' ) ) {
 			// phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Exception message, not direct output.
 			throw new Exception(
-				sprintf( 'Quill Forms %s addon must be updated', $addon->slug ),
-				self::INCOMPATIBLE_VERSION
+				esc_html( sprintf( 'Quill Forms %s addon must be updated', $addon->slug ) ),
+				(int) self::INCOMPATIBLE_VERSION
 			);
 		}
 		// incompatible dependencies.
@@ -125,8 +125,8 @@ final class Addons_Manager {
 				if ( version_compare( QUILLFORMS_VERSION, $value['version'], '<' ) ) {
 					// phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Exception message, not direct output.
 					throw new Exception(
-						sprintf( '%s addon requires at least Quill Forms plugin version %s', $addon->slug, $value['version'] ),
-						self::INCOMPATIBLE_DEPENDENCIES
+						esc_html( sprintf( '%s addon requires at least Quill Forms plugin version %s', $addon->slug, $value['version'] ) ),
+						(int) self::INCOMPATIBLE_DEPENDENCIES
 					);
 				}
 			} elseif ( substr( $key, -6 ) === '_addon' ) {
@@ -136,31 +136,31 @@ final class Addons_Manager {
 					|| ( $dependency_addon && version_compare( $dependency_addon->version, $value['version'], '<' ) ) ) {
 						// phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Exception message, not direct output.
 						throw new Exception(
-							sprintf( '%s addon requires at least %s addon version %s. please update it.', $addon->slug, $dependency_addon_slug, $value['version'] ),
-							self::INCOMPATIBLE_DEPENDENCIES
+							esc_html( sprintf( '%s addon requires at least %s addon version %s. please update it.', $addon->slug, $dependency_addon_slug, $value['version'] ) ),
+							(int) self::INCOMPATIBLE_DEPENDENCIES
 						);
 				}
 			} elseif ( 'ssl' === $key ) {
 				if ( ! $this->is_ssl() ) {
 					// phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Exception message, not direct output.
 					throw new Exception(
-						sprintf( '%s addon requires ssl', $addon->slug ),
-						self::INCOMPATIBLE_DEPENDENCIES
+						esc_html( sprintf( '%s addon requires ssl', $addon->slug ) ),
+						(int) self::INCOMPATIBLE_DEPENDENCIES
 					);
 				}
 			} elseif ( 'curl' === $key ) {
 				if ( ! $this->is_curl_enabled() ) {
 					// phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Exception message, not direct output.
 					throw new Exception(
-						sprintf( '%s addon requires curl', $addon->slug ),
-						self::INCOMPATIBLE_DEPENDENCIES
+						esc_html( sprintf( '%s addon requires curl', $addon->slug ) ),
+						(int) self::INCOMPATIBLE_DEPENDENCIES
 					);
 				}
 			} else {
 				// phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Exception message, not direct output.
 				throw new Exception(
-					sprintf( '%s addon has unknown dependency %s', $addon->slug, $key ),
-					self::INCOMPATIBLE_DEPENDENCIES
+					esc_html( sprintf( '%s addon has unknown dependency %s', $addon->slug, $key ) ),
+					(int) self::INCOMPATIBLE_DEPENDENCIES
 				);
 			}
 		}
@@ -213,7 +213,8 @@ final class Addons_Manager {
 		$is_ssl = is_ssl();
 
 		// cloudflare flexible ssl.
-		if ( ( json_decode( $_SERVER['HTTP_CF_VISITOR'] ?? '{}' )->scheme ?? null ) === 'https' ) {
+		$cf_visitor = isset( $_SERVER['HTTP_CF_VISITOR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['HTTP_CF_VISITOR'] ) ) : '{}';
+		if ( ( json_decode( $cf_visitor )->scheme ?? null ) === 'https' ) {
 			$is_ssl = true;
 		}
 

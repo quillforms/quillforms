@@ -121,7 +121,7 @@ class Admin {
 			wp_send_json_error( 'Unauthorized' );
 			return;
 		}
-		$form_id = (int) $_POST['form_id'];
+		$form_id = isset( $_POST['form_id'] ) ? absint( $_POST['form_id'] ) : 0;
 		$form    = get_post( $form_id );
 		if ( ! $form ) {
 			return false;

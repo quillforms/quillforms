@@ -3,13 +3,13 @@
  * Plugin Name:       Quill Forms
  * Plugin URI:        https://www.quillforms.com/
  * Description:       Conversational Forms Builder for WordPress
- * Version:           5.7.6
+ * Version:           5.7.7
  * Author:            quillforms.com
  * Author URI:        http://www.quillforms.com
  * Text Domain:       quillforms
  * Domain Path:       /languages
- * Requires at least: 5.4
- * Tested up to:      7.1.1
+ * Requires at least: 6.0
+ * Tested up to:      7.2
  * Requires PHP:      7.1
  * License:           GPL-2.0-or-later
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
@@ -26,7 +26,7 @@ if ( ! defined( 'QUILLFORMS_PLUGIN_FILE' ) ) {
 
 // Plugin version.
 if ( ! defined( 'QUILLFORMS_VERSION' ) ) {
-	define( 'QUILLFORMS_VERSION', '5.7.6' );
+	define( 'QUILLFORMS_VERSION', '5.7.7' );
 }
 
 // Plugin Folder Path.

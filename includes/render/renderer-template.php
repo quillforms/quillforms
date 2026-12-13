@@ -116,7 +116,7 @@ $disable_indexing = Settings::get( 'disable_indexing' );
 		if ( defined( 'WEGLOT_VERSION' ) ) {
 			 $api_key = weglot_get_option( 'api_key' );
 			?>
-			 <script type="text/javascript" src="https://cdn.weglot.com/weglot.min.js"></script>
+			<?php wp_print_script_tag( array( 'src' => 'https://cdn.weglot.com/weglot.min.js' ) ); ?>
 			 <script>
 				 Weglot.on("initialized", () => Weglot.switchTo( "<?php echo esc_js( weglot_get_current_language() ); ?>"))
 	 

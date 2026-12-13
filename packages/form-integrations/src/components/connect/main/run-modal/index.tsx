@@ -47,7 +47,7 @@ const RunModal: React.FC<Props> = ({ id, name, close }) => {
 	// on mount fetch entries ids & dates & statuses.
 	useEffect(() => {
 		apiFetch({
-			path: `/qf/v1/forms/${formId}/entries?records=false&meta=true`,
+			path: `/qf/v1/forms/${encodeURIComponent(formId)}/entries?records=false&meta=true`,
 			method: 'GET',
 		})
 			.then((res: any) => {
@@ -64,7 +64,7 @@ const RunModal: React.FC<Props> = ({ id, name, close }) => {
 			status: 'running',
 		});
 		apiFetch({
-			path: `/qf/v1/addons/${provider.slug}/run-connection`,
+			path: `/qf/v1/addons/${encodeURIComponent(provider.slug)}/run-connection`,
 			method: 'POST',
 			data: {
 				connection_id: id,

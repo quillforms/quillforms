@@ -122,8 +122,10 @@ class Form_Submission {
 	 * @return void
 	 */
 	public function complete_full_discounted_orders() {
-		$submission_id = sanitize_text_field( $_POST['submissionId'] );
-		$hashed_id     = sanitize_text_field( $_POST['hashedId'] );
+		// phpcs:disable WordPress.Security.NonceVerification.Missing -- Public payment endpoint; authorized by the submission's secret hashed id below.
+		$submission_id = isset( $_POST['submissionId'] ) ? absint( $_POST['submissionId'] ) : 0;
+		$hashed_id     = isset( $_POST['hashedId'] ) ? sanitize_text_field( wp_unslash( $_POST['hashedId'] ) ) : '';
+		// phpcs:enable WordPress.Security.NonceVerification.Missing
 
 		$this->form_submission = Form_Submission::instance();
 		$restore               = $this->form_submission->restore_pending_submission( $submission_id );
@@ -134,7 +136,7 @@ class Form_Submission {
 		}
 
 		$entry_hashed_id = $this->form_submission->entry->get_meta_value( 'hashed_id' );
-		if ( $entry_hashed_id !== $hashed_id ) {
+		if ( '' === $hashed_id || ! is_string( $entry_hashed_id ) || ! hash_equals( $entry_hashed_id, $hashed_id ) ) {
 			wp_send_json_error( esc_html__( 'Invalid submission', 'quillforms' ) );
 			exit;
 		}
@@ -191,7 +193,8 @@ class Form_Submission {
 	 * @since 1.0.0
 	 */
 	public function process_submission() {
-		$unsanitized_entry = json_decode( stripslashes( $_POST['formData'] ), true );
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Public form submission (optional nonce below); every field is validated and sanitized by its block type.
+		$unsanitized_entry = isset( $_POST['formData'] ) ? json_decode( wp_unslash( $_POST['formData'] ), true ) : null;
 
 		// Check if form id is valid.
 		if ( ! isset( $unsanitized_entry ) || ! isset( $unsanitized_entry['formId'] ) ) {

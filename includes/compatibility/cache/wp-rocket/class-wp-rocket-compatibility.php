@@ -9,6 +9,8 @@
 
 namespace QuillForms;
 
+defined( 'ABSPATH' ) || exit;
+
 /**
  * The class is responsible for making Quill Forms compatible with Autoptimize plugin.
  *

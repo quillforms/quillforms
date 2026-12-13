@@ -157,7 +157,7 @@ class Honeypot {
 	 * @return string
 	 */
 	public function get_ip() {
-		$remote_addr = isset( $_SERVER['REMOTE_ADDR'] ) ? wp_unslash( $_SERVER['REMOTE_ADDR'] ) : '';
+		$remote_addr = isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : '';
 		$ip          = \filter_var( $remote_addr, FILTER_VALIDATE_IP );
 
 		return $ip ? $ip : '0.0.0.0';

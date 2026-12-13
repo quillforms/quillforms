@@ -1,4 +1,6 @@
 <?php 
+
+defined( 'ABSPATH' ) || exit;
 use WeglotWP\Actions\Front\Translate_Page_Weglot;
 use WeglotWP\Third\CacheEnabler\Cache_Enabler_Cache;
 use WeglotWP\Actions\Front\Front_Enqueue_Weglot;

@@ -105,7 +105,7 @@ const SaveButton = ({ formId, isResolving }) => {
 										// Timestamp arg allows caller to bypass browser caching, which is
 										// expected for this specific function.
 										path:
-											`/wp/v2/quill_forms/${formId}` +
+											`/wp/v2/quill_forms/${encodeURIComponent(formId)}` +
 											`?context=edit&_timestamp=${Date.now()}`,
 										method: 'POST',
 										data: {

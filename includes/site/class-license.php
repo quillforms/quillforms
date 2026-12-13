@@ -338,7 +338,7 @@ class License {
 		}
 
 		// posted license key.
-		$license_key = trim( $_POST['license_key'] ?? '' );
+		$license_key = isset( $_POST['license_key'] ) ? trim( sanitize_text_field( wp_unslash( $_POST['license_key'] ) ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Verified in check_authorization().
 		if ( empty( $license_key ) ) {
 			wp_send_json_error( esc_html__( 'License key is required', 'quillforms' ), 400 );
 			exit;

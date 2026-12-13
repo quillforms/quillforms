@@ -151,7 +151,7 @@ final class Endpoint {
 		$tools = array();
 
 		foreach ( Server::tool_names() as $name ) {
-			$ability = wp_get_ability( $name );
+			$ability = function_exists( 'wp_get_ability' ) ? wp_get_ability( $name ) : null;
 			if ( ! $ability ) {
 				continue;
 			}
@@ -219,7 +219,7 @@ final class Endpoint {
 			return self::error( $id, self::METHOD_NOT_FOUND, sprintf( 'Unknown tool: %s', $name ) );
 		}
 
-		$ability = wp_get_ability( $ability_name );
+		$ability = function_exists( 'wp_get_ability' ) ? wp_get_ability( $ability_name ) : null;
 		if ( ! $ability ) {
 			return self::error( $id, self::METHOD_NOT_FOUND, sprintf( 'Unknown tool: %s', $name ) );
 		}

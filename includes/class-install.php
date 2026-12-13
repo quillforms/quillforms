@@ -232,7 +232,7 @@ class Install {
 
 		if ( version_compare( $version, '4.0.0', '<' ) ) {
 			$entries_table = $wpdb->prefix . 'quillforms_entries';
-			if ( $wpdb->get_var( "SHOW TABLES LIKE '$entries_table'" ) !== $entries_table ) {
+			if ( $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $entries_table ) ) !== $entries_table ) {
 				return;
 			}
 

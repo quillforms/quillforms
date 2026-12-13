@@ -54,7 +54,7 @@ const Credentials: React.FC< Props > = ( {
 		setSubmitting( true );
 		if ( onAdding ) onAdding( true );
 		apiFetch( {
-			path: `/qf/v1/addons/${ provider.slug }/accounts`,
+			path: `/qf/v1/addons/${encodeURIComponent(provider.slug)}/accounts`,
 			method: 'POST',
 			data: {
 				credentials: inputs,

@@ -59,14 +59,16 @@ class Logger implements Logger_Interface {
 				if ( is_object( $handler ) && is_array( $implements ) && in_array( Log_Handler_Interface::class, $implements, true ) ) {
 					$register_handlers[] = $handler;
 				} else {
-					// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- _doing_it_wrong handles escaping internally.
 					_doing_it_wrong(
 						__METHOD__,
-						sprintf(
-							/* translators: 1: class name 2: Log_Handler_Interface */
-							__( 'The provided handler %1$s does not implement %2$s.', 'quillforms' ),
-							'<code>' . esc_html( is_object( $handler ) ? get_class( $handler ) : $handler ) . '</code>',
-							'<code>Log_Handler_Interface</code>'
+						wp_kses(
+							sprintf(
+								/* translators: 1: class name 2: Log_Handler_Interface */
+								__( 'The provided handler %1$s does not implement %2$s.', 'quillforms' ),
+								'<code>' . esc_html( is_object( $handler ) ? get_class( $handler ) : $handler ) . '</code>',
+								'<code>Log_Handler_Interface</code>'
+							),
+							array( 'code' => array() )
 						),
 						'1.0.0'
 					);

@@ -199,7 +199,7 @@ export const __unstableAddNewThemeSuccess = (
  *
  */
 export function* deleteTheme(themeId) {
-	const path = `/qf/v1/themes/${themeId}`;
+	const path = `/qf/v1/themes/${encodeURIComponent(themeId)}`;
 
 	try {
 		yield apiFetch({
@@ -254,7 +254,7 @@ export function __unstableDeleteThemeSuccess(themeId) {
 export function* updateTheme(themeId, themeTitle, themeProperties) {
 	yield __unstableSetIsSaving(true);
 
-	const path = `/qf/v1/themes/${themeId}`;
+	const path = `/qf/v1/themes/${encodeURIComponent(themeId)}`;
 
 	try {
 		yield apiFetch({

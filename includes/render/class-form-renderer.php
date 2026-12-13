@@ -454,12 +454,15 @@ class Form_Renderer {
 				'after'
 			);
 
-			$submission_id = $_GET['submission_id'] ?? null;
-			$step          = $_GET['step'] ?? null;
+			// phpcs:disable WordPress.Security.NonceVerification.Recommended -- Return link from a payment provider; read-only, no state is changed.
+			$submission_id = isset( $_GET['submission_id'] ) ? absint( $_GET['submission_id'] ) : 0;
+			$step          = isset( $_GET['step'] ) ? sanitize_key( wp_unslash( $_GET['step'] ) ) : '';
+			// phpcs:enable WordPress.Security.NonceVerification.Recommended
 			if ( $submission_id && 'payment' === $step ) {
 				$form_submission = Form_Submission::instance();
 				$restore         = $form_submission->restore_pending_submission( $submission_id );
-				if ( $restore ) {
+				// Only a pending submission of the form being shown.
+				if ( $restore && (int) ( $form_submission->form_data['id'] ?? 0 ) === (int) $form_id ) {
 					wp_localize_script(
 						'quillforms-react-renderer-script',
 						'pending_submission',

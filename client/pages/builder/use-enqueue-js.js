@@ -9,7 +9,7 @@ const useEnqueueJS = ( handle ) => {
 			.map( ( script ) => script.id.trim() )
 			.filter( ( script ) => !! script );
 		apiFetch( {
-			path: `/__experimental/scripts?dependency=${ handle }`,
+			path: `/__experimental/scripts?dependency=${ encodeURIComponent( handle ) }`,
 			method: 'GET',
 		} ).then( ( res ) => {
 			if ( res ) {

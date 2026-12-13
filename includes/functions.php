@@ -203,15 +203,17 @@ function quillforms_get_logger() {
 		$threshold = Settings::get( 'log_level', 'info' );
 		$logger    = is_object( $class ) ? $class : new $class( null, $threshold );
 	} else {
-		// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- _doing_it_wrong handles escaping internally.
 		_doing_it_wrong(
 			__FUNCTION__,
-			sprintf(
-				/* translators: 1: class name 2: quillforms_logging_class 3: Logger_Interface */
-				__( 'The class %1$s provided by %2$s filter must implement %3$s.', 'quillforms' ),
-				'<code>' . esc_html( is_object( $class ) ? get_class( $class ) : $class ) . '</code>',
-				'<code>quillforms_logging_class</code>',
-				'<code>Logger_Interface</code>'
+			wp_kses(
+				sprintf(
+					/* translators: 1: class name 2: quillforms_logging_class 3: Logger_Interface */
+					__( 'The class %1$s provided by %2$s filter must implement %3$s.', 'quillforms' ),
+					'<code>' . esc_html( is_object( $class ) ? get_class( $class ) : $class ) . '</code>',
+					'<code>quillforms_logging_class</code>',
+					'<code>Logger_Interface</code>'
+				),
+				array( 'code' => array() )
 			),
 			'1.0.0'
 		);

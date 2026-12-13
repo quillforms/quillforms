@@ -680,31 +680,25 @@ function quillforms_force_essential_styles() {
 			// Get the QuillForms plugin base URL
 			$base_url = plugins_url( 'build/', dirname( __FILE__ ) );
 
-			// Output direct style tags for QuillForms styles
-			echo "<!-- QuillForms Emergency Style Loading -->\n";
+			// Core styles the admin app needs; Adopt dequeues the originals.
+			$emergency_styles = array(
+				'wp-components' => includes_url( 'css/dist/components/style.min.css' ),
+				'common'        => admin_url( 'css/common.min.css' ),
+				'admin-menu'    => admin_url( 'css/admin-menu.min.css' ),
+			);
 			foreach ( $quillforms_styles as $handle => $path ) {
-				echo '<link rel="stylesheet" id="' . esc_attr( $handle ) . '-css" href="'
-					 . esc_url( $base_url . $path ) . '" media="all" />' . "\n";
+				$emergency_styles[ $handle ] = $base_url . $path;
 			}
 
-			// WordPress components styles
-			$wp_components_url = includes_url( 'css/dist/components/style.min.css' );
-			echo '<link rel="stylesheet" id="wp-components-css" href="'
-				 . esc_url( $wp_components_url ) . '" media="all" />' . "\n";
-
-			// Common WordPress admin styles needed for QuillForms
-			$common_url = admin_url( 'css/common.min.css' );
-			echo '<link rel="stylesheet" id="common-css" href="'
-				 . esc_url( $common_url ) . '" media="all" />' . "\n";
-
-			// Add any other WordPress core styles needed
-			// Example: Admin menu styles
-			$admin_menu_url = admin_url( 'css/admin-menu.min.css' );
-			echo '<link rel="stylesheet" id="admin-menu-css" href="'
-				 . esc_url( $admin_menu_url ) . '" media="all" />' . "\n";
-
-			// Force JavaScript to run after styles are loaded
-			echo "<script>console.log('QuillForms emergency style loading activated due to Adopt plugin conflict');</script>";
+			// Print them through the styles API under separate handles, so
+			// handles Adopt already marked as done are printed again.
+			$handles = array();
+			foreach ( $emergency_styles as $handle => $src ) {
+				$emergency_handle = $handle . '-qf-emergency';
+				wp_register_style( $emergency_handle, $src, array(), QUILLFORMS_VERSION );
+				$handles[] = $emergency_handle;
+			}
+			wp_print_styles( $handles );
 		}
 	}
 }

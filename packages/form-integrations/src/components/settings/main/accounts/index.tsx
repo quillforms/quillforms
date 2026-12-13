@@ -45,7 +45,7 @@ const Accounts: React.FC< Props > = ( { data } ) => {
 		if ( disconnecting ) return;
 		setDisconnecting( true );
 		apiFetch( {
-			path: `/qf/v1/addons/${ provider.slug }/accounts/${ id }`,
+			path: `/qf/v1/addons/${encodeURIComponent(provider.slug)}/accounts/${encodeURIComponent(id)}`,
 			method: 'DELETE',
 			parse: false,
 		} )

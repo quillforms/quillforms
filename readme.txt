@@ -1,7 +1,7 @@
  === Quill Forms | Conversational Multi Step Forms, Surveys & quizzes ===
 Contributors: mdmag
-Tested up to: 7.1.1
-Stable tag: 5.7.6
+Tested up to: 7.2
+Stable tag: 5.7.7
 Donate link: https://www.paypal.com/paypalme/mohamedmagdymohamed
 Tags: quill, typeform, conversational, forms, survey, quiz
 License: GPLv2 or later
@@ -145,6 +145,10 @@ Yes, Quill Forms works with all major WordPress page builders through iframe emb
 
 == Changelog ==
 
+
+= 5.7.7 = 13 December 2026
+Security: Fixed a cross-site request forgery issue in the admin app. Form ids taken from the admin page link are now checked to be numbers and encoded before they are used in requests, so a crafted link can no longer make the form builder send other requests on behalf of a logged-in administrator. Please update.
+Improvement: Tested up to WordPress 7.2.
 
 = 5.7.6 = 13 October 2026
 Improvement: Exports, analytics and entry filters are much faster on large forms. Each form's blocks are now prepared once instead of again for every field of every entry, which made a 35-question form with 12,000 entries take minutes.

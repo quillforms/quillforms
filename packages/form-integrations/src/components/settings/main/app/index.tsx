@@ -52,7 +52,7 @@ const App: React.FC = () => {
 		if ( disconnecting ) return;
 		setDisconnecting( true );
 		apiFetch( {
-			path: `/qf/v1/addons/${ provider.slug }/settings`,
+			path: `/qf/v1/addons/${encodeURIComponent(provider.slug)}/settings`,
 			method: 'DELETE',
 			parse: false,
 		} )

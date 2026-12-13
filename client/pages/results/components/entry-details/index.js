@@ -34,7 +34,7 @@ export const EntryDetails = ({ recordsInfo, entry, formId, deleteEntry }) => {
     const onDelete = () => {
         setIsDeleting(true);
         apiFetch({
-            path: `/qf/v1/forms/${formId}/entries/${entry.ID}`,
+            path: `/qf/v1/forms/${encodeURIComponent(formId)}/entries/${encodeURIComponent(entry.ID)}`,
             method: 'DELETE',
         }).then((res) => {
             if (res) {
